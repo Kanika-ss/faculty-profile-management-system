@@ -1,0 +1,453 @@
+{% load static %}
+{% load custom_filters %}
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Details Form</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+        }
+
+        .navbar {
+            background-color: #007bff;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar img {
+            height: 30px;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+
+        .navbar a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 80%;
+            margin: 50px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: calc(100% - 24px);
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        button {
+            background-color: #007bff;
+            color: #fff;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        button.unavailable {
+            background-color: #D9D9D9;
+            /* Change color to a visually disabled state */
+            cursor: not-allowed;
+            /* Change cursor to indicate unavailability */
+            /* You may adjust other properties as needed */
+        }
+
+        button.unavailable:hover {
+            background-color: #ccc;
+            /* Maintain same color on hover */
+        }
+
+        .tooltip-message {
+            display: none;
+            position: absolute;
+            background-color: #f9f9f9;
+            color: #333;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+            z-index: 999;
+        }
+
+        .tooltip-message::after {
+            content: "\26A0";
+            position: absolute;
+            top: -15px;
+            left: calc(50% - 10px);
+            font-size: 20px;
+            color: #ff9800;
+        }
+
+        .tooltip:hover+.tooltip-message {
+            display: block;
+        }
+
+        #alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            /* semi-transparent black overlay */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 10px;
+            /* Adjust the padding as needed */
+            box-sizing: border-box;
+            z-index: 9999;
+            /* Ensure it appears above other content */
+        }
+
+        #alert-container {
+            position: relative;
+            /* Ensure positioning is relative */
+        }
+
+        /* Adjust the maximum width as needed */
+
+        .alert {
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            background-color: #f8d7da;
+            /* Adjust background color as needed */
+            color: #721c24;
+            /* Adjust text color as needed */
+            text-align: center;
+        }
+
+        .alert.success {
+            background-color: #d4edda;
+            /* Light green background */
+            color: #155724;
+            /* Dark green text */
+            border: 1px solid #c3e6cb;
+            /* Border color */
+            padding: 10px 15px;
+            /* Padding */
+            margin-bottom: 10px;
+            /* Margin bottom */
+        }
+
+        #progress-bar {
+            height: 4px;
+            background-color: #007bff;
+            /* Adjust the color as needed */
+            width: 0;
+            transition: width 0.1s linear;
+            /* Add smooth transition effect */
+        }
+
+        #close-button {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            cursor: pointer;
+            z-index: 99999;
+            /* Ensure it appears above other content */
+            color: white;
+            /* Adjust color as needed */
+            background-color: #000;
+            /* Adjust background color as needed */
+            padding: 5px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <img src='{% static "home/college_logo.jpg" %}' alt="SSN Logo">
+        <a href="#">Back</a>
+    </div> 
+        
+    <div class="container">
+        <h2>Personal Details</h2> 
+        {% if error_message %}
+            <div class="alert alert-danger" role="alert">
+                {{ error_message }}
+            </div>
+        {% endif %}
+        <form id="facultyForm" method='POST' action="{% url 'admin_personal' faculty_id=faculty.username %}">   
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="ssn">SSN ID:</label>
+                <div class="field-wrapper">
+                    {% comment %} <div class='form-control'>{{ faculty.username}}</div> {% endcomment %}
+                    <div  class="field-input form-control">{{ faculty.username}}</div>
+                    
+                </div>
+            </div> 
+
+            <div class="form-group">
+                <label for="digital_id">Digital ID:</label> 
+                <div class="field-wrapper">
+                    {% comment %} <div class='form-control'>{{ faculty.personaldetail.digital_id }}</div> {% endcomment %}
+                    <input type="number" class="field-input form-control" value="{{ faculty.personaldetail.digital_id }}" name="digital_id">
+                    
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="first_name">First Name:</label>
+                <div class="field-wrapper">
+                    {% comment %} <div class='form-control'>{{ faculty.personaldetail.first_name }}</div> {% endcomment %}
+                    <input type="text" class="field-input form-control" value="{{ faculty.personaldetail.first_name }}" name="first_name">
+                    
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="last_name">Last Name:</label>
+                <div class="field-wrapper">
+                    {% comment %} <div class='form-control'>{{ faculty.personaldetail.last_name }}</div> {% endcomment %}
+                    <input type="text" class="field-input form-control" value="{{ faculty.personaldetail.last_name }}" name="last_name">
+                  
+                </div>
+            </div>
+            
+            <!-- <div class="form-group">
+                <label for="dob">Date of Birth:</label>
+                <div class="field-wrapper">
+                    <div class='form-control'>{{ faculty.personaldetail.dob }}</div>
+                    <input type="date" class="field-input form-control" value="{{ faculty.personaldetail.dob }}" name="dob">
+                    
+                </div>
+            </div> --> 
+            <div class="form-group">
+                <label for="dob">Date of Birth:</label>
+                <input type="date" class="field-input form-control" value="{{ faculty.personaldetail.dob|date:'Y-m-d' }}"  name="dob">
+            </div>
+            
+            
+            <!-- Repeat this pattern for each field -->
+            <div class="form-group">
+                <label for="contact_number">Contact Number:</label>
+                <div class="field-wrapper">
+                    {% comment %} <div class='form-control'>{{ faculty.personaldetail.contact_no }}</div> {% endcomment %}
+                    <input type="phone" class="field-input form-control" value="{{ faculty.personaldetail.contact_no }}" name="contact_number">
+                    
+                </div>
+            </div>
+            
+            <!-- <div class="form-group">
+                <label for="alternate_contact_number">Alternate Contact Number:</label>
+                <div class="field-wrapper">
+                    {% comment %} <div class='form-control'>{{ faculty.personaldetail.alternate_contact_no }}</div> {% endcomment %}
+                    <input type="phone" class="field-input form-control" value="{{ faculty.personaldetail.alternate_contact_no }}" name="alternate_contact_number">
+                    
+                </div>
+            </div> -->
+            
+            <div class="form-group">
+                <label for="address">Address:</label>
+                <div class="field-wrapper">
+                    {% comment %} <div class='form-control'>{{ faculty.personaldetail.address }}</div> {% endcomment %}
+                    <input type="text" class="field-input form-control" value="{{ faculty.personaldetail.address }}" name="address">
+                    
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email ID:</label>
+                <div class="field-wrapper">
+                    {% comment %} <div class='form-control'>{{ faculty.personaldetail.email_id }}</div> {% endcomment %}
+                    <input type="email" class="field-input form-control" value="{{ faculty.personaldetail.email_id }}" name="email">
+                    
+                </div>
+            </div>
+<!--             
+            <div class="form-group">
+                <label for="alternate_email">Alternate Email ID:</label>
+                <div class="field-wrapper">
+                    {% comment %} <div class='form-control'>{{ faculty.personaldetail.alternate_email_id }}</div> {% endcomment %}
+                    <input type="email" class="field-input form-control" value="{{ faculty.personaldetail.alternate_email_id }}" name="alternate_email">
+                    
+                </div>
+            </div> -->
+            
+            <div class="form-group">
+                <label for="aicte_id">AICTE ID:</label>
+                <div class="field-wrapper">
+                    {% comment %} <div class='form-control'>{{ faculty.personaldetail.aicte_id }}</div> {% endcomment %}
+                    <input type="text" class="field-input form-control" value="{{ faculty.personaldetail.aicte_id }}" name="aicte_id">
+                   
+                </div>
+            </div>
+            
+            <!-- <div class="form-group">
+                <label for="anna_univ_faculty_id">Anna University Faculty ID:</label>
+                <div class="field-wrapper">
+                    {% comment %} <div class='form-control'>{{ faculty.personaldetail.anna_univ_faculty_id }}</div> {% endcomment %}
+                    <input type="text" class="field-input form-control" value="{{ faculty.personaldetail.anna_univ_faculty_id }}" name="anna_univ_faculty_id">
+                   
+                </div>
+            </div> -->
+            
+            {% comment %} <div class="form-group">
+                <label for="blood_group">Blood Group:</label>
+                <div class="field-wrapper">
+                    <div class='form-control'>{{ faculty.personaldetail.blood_grp }}</div>
+                    <input type="text" class="field-input" value="{{ faculty.personaldetail.blood_grp }}" name="blood_group"> 
+
+                    <button type="button" class="edit-button" onclick="enableEdit(this)">Edit</button>
+                </div>
+            </div> {% endcomment %} 
+            <div class="form-group">
+                <label for="blood_group">Blood Group:</label>
+                <div class="field-wrapper">
+                    <!-- Default blood group displayed as plain text -->
+                    {% comment %} <div class='form-control'>{{ faculty.personaldetail.blood_grp }}</div> {% endcomment %}
+                    <!-- Dropdown menu for selecting blood group -->
+                    <select class="field-input form-control" name="blood_group">
+                        <option value="A+" {% if faculty.personaldetail.blood_grp == 'A+' %} selected {% endif %}>A+</option>
+                        <option value="B+" {% if faculty.personaldetail.blood_grp == 'B+' %} selected {% endif %}>B+</option>
+                        <option value="O+" {% if faculty.personaldetail.blood_grp == 'O+' %} selected {% endif %}>O+</option>
+                        <option value="AB+" {% if faculty.personaldetail.blood_grp == 'AB+' %} selected {% endif %}>AB+</option>
+                        <option value="A-" {% if faculty.personaldetail.blood_grp == 'A-' %} selected {% endif %}>A-</option>
+                        <option value="B-" {% if faculty.personaldetail.blood_grp == 'B-' %} selected {% endif %}>B-</option>
+                        <option value="O-" {% if faculty.personaldetail.blood_grp == 'O-' %} selected {% endif %}>O-</option>
+                        <option value="AB-" {% if faculty.personaldetail.blood_grp == 'AB-' %} selected {% endif %}>AB-</option>
+                    </select>
+                    
+                </div>
+            </div> 
+
+            <button type="submit" class="edit-button" id="submitButton">Submit</button>
+            <div id="tooltipMessage" class="tooltip-message">Edit access is not given by admin</div>
+        </form>
+    </div>
+
+
+    <script>
+        var isAdminLogin = "{{ request.path|contains:'/adminlogin/' }}" !== "";
+        var isEditGranted = "{{ faculty.edit_granted}}"!=="";
+        var conditionMet = !(isAdminLogin || isEditGranted);
+
+        // Get the button element and tooltip message element
+        var button1 = document.getElementById("submitButton");
+        var tooltipMessage = document.getElementById("tooltipMessage");
+
+        // Function to update button availability and tooltip message
+        function updateButtonAvailability() {
+            if (conditionMet) {
+                // If condition is met, make the button unavailable
+                button1.classList.add("unavailable");
+                button1.disabled = true;
+                tooltipMessage.style.display = "block"; 
+            } else {
+                // If condition is not met, make the button available
+                button1.classList.remove("unavailable");
+                button1.disabled = false;
+                tooltipMessage.style.display = "none";
+            }
+        }
+
+        // Call the function initially to set the button's initial state
+        updateButtonAvailability();
+    </script>
+    {% if messages %}
+    <div id="alert-overlay">
+        <div id="alert-container">
+            <div id="close-button">X</div>
+            {% for message in messages %}
+            <div class="alert {% if message.tags == 'success' %}success{% endif %}">{{ message }}</div>
+            {% endfor %}
+            <div id="progress-bar"></div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var alertOverlay = document.getElementById("alert-overlay");
+            var closeButton = document.getElementById("close-button");
+            var progressBar = document.getElementById("progress-bar");
+
+            // Calculate the duration of the timeout
+            var timeoutDuration = 5000; // Adjust as needed
+
+            // Start the timeout
+            var timeoutId = setTimeout(function () {
+                alertOverlay.style.opacity = "0";
+                setTimeout(function () {
+                    alertOverlay.remove();
+                }, 500); // Adjust the time (in milliseconds) as needed
+            }, timeoutDuration);
+
+            // Close the overlay when the close button is clicked
+            closeButton.addEventListener("click", function () {
+                clearTimeout(timeoutId);
+                alertOverlay.style.opacity = "0";
+                setTimeout(function () {
+                    alertOverlay.remove();
+                }, 500); // Adjust the time (in milliseconds) as needed
+            });
+
+            // Update the progress bar
+            var startTime = Date.now();
+            var updateProgressBar = function () {
+                var elapsedTime = Date.now() - startTime;
+                var progress = ((timeoutDuration - elapsedTime) / timeoutDuration) * 100;
+                progressBar.style.width = progress + "%";
+
+                // Continue updating until the timeout expires
+                if (elapsedTime < timeoutDuration) {
+                    requestAnimationFrame(updateProgressBar);
+                }
+            };
+
+            // Start updating the progress bar
+            updateProgressBar();
+        });
+    </script>
+    {% endif %}
+</body>
+</html> 

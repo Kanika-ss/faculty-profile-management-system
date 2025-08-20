@@ -1,0 +1,289 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Details Form</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+        }
+
+        .navbar {
+            background-color: #007bff;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar img {
+            height: 30px;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+
+        .navbar a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 80%;
+            margin: 50px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: calc(100% - 24px);
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        button[type="submit"] {
+            display: none;
+            /* Initially hide submit button */
+            background-color: #007bff;
+            color: #fff;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+
+        #alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            /* semi-transparent black overlay */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 10px;
+            /* Adjust the padding as needed */
+            box-sizing: border-box;
+            z-index: 9999;
+            /* Ensure it appears above other content */
+        }
+
+        #alert-container {
+            position: relative;
+            /* Ensure positioning is relative */
+        }
+
+        /* Adjust the maximum width as needed */
+
+        .alert {
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            background-color: #f8d7da;
+            /* Adjust background color as needed */
+            color: #721c24;
+            /* Adjust text color as needed */
+            text-align: center;
+        }
+
+        .alert.success {
+            background-color: #d4edda;
+            /* Light green background */
+            color: #155724;
+            /* Dark green text */
+            border: 1px solid #c3e6cb;
+            /* Border color */
+            padding: 10px 15px;
+            /* Padding */
+            margin-bottom: 10px;
+            /* Margin bottom */
+        }
+
+        #progress-bar {
+            height: 4px;
+            background-color: #007bff;
+            /* Adjust the color as needed */
+            width: 0;
+            transition: width 0.1s linear;
+            /* Add smooth transition effect */
+        }
+
+        #close-button {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            cursor: pointer;
+            z-index: 99999;
+            /* Ensure it appears above other content */
+            color: white;
+            /* Adjust color as needed */
+            background-color: #000;
+            /* Adjust background color as needed */
+            padding: 5px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <img src='{% static "home/college_logo.jpg" %}' alt="SSN Logo">
+        <a href="#">Back</a>
+    </div>
+    <div class="container">
+        <h2>Courses Taught</h2>
+        <form id="coursesForm" action="{% url 'admin_coursestaught' faculty_id=faculty.username %}" method="POST">
+            <!-- Specify form action -->
+            {% csrf_token %}
+            <div id="courseFields">
+                {% for c_taught in c_taughts %}
+                <div class="form-group">
+                    <label for="course-id">Course ID:</label>
+                    <div class='form-control'>{{ c_taught.course_id.course_id }}</div>
+                </div>
+                <div class="form-group">
+                    <label for="course-name">Course Name:</label>
+                    <div class='form-control'>{{ c_taught.course_id.course_name }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            <div id="additionalFields">
+                <!-- Additional input fields will be appended here -->
+            </div>
+            <div id="buttonContainer" class="form-group">
+                <button type="button" onclick="addInputFields()">Add Course</button>
+            </div>
+            <button type="submit" id="submitButton" style="display: none;">Submit</button>
+        </form>
+    </div>
+
+    <script>
+        var counter = {{ coursestaughts | length }};
+
+        function addInputFields() {
+            var formContainer = document.getElementById('coursesForm');
+            var additionalFieldsContainer = document.getElementById('additionalFields');
+            var formContent = '';
+
+            // Increment counter
+            counter++;
+
+            // Create input fields
+            formContent += '<div class="form-group">';
+            formContent += '<label for="course-id' + counter + '">Course ID:</label>';
+            formContent += '<input type="text" class="form-control" id="course-id' + counter + '" name="course-id' + counter + '">';
+            formContent += '</div>';
+
+            formContent += '<div class="form-group">';
+            formContent += '<label for="course-name' + counter + '">Course Name:</label>';
+            formContent += '<input type="text" class="form-control" id="course-name' + counter + '" name="course-name' + counter + '">';
+            formContent += '</div>';
+
+            // Append form content to additional fields container
+            additionalFieldsContainer.insertAdjacentHTML('beforeend', formContent);
+
+            // Display the submit button
+            document.getElementById('submitButton').style.display = 'block';
+        };
+    </script>
+    {% if messages %}
+    <div id="alert-overlay">
+        <div id="alert-container">
+            <div id="close-button">X</div>
+            {% for message in messages %}
+            <div class="alert {% if message.tags == 'success' %}success{% endif %}">{{ message }}</div>
+            {% endfor %}
+            <div id="progress-bar"></div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var alertOverlay = document.getElementById("alert-overlay");
+            var closeButton = document.getElementById("close-button");
+            var progressBar = document.getElementById("progress-bar");
+
+            // Calculate the duration of the timeout
+            var timeoutDuration = 5000; // Adjust as needed
+
+            // Start the timeout
+            var timeoutId = setTimeout(function () {
+                alertOverlay.style.opacity = "0";
+                setTimeout(function () {
+                    alertOverlay.remove();
+                }, 500); // Adjust the time (in milliseconds) as needed
+            }, timeoutDuration);
+
+            // Close the overlay when the close button is clicked
+            closeButton.addEventListener("click", function () {
+                clearTimeout(timeoutId);
+                alertOverlay.style.opacity = "0";
+                setTimeout(function () {
+                    alertOverlay.remove();
+                }, 500); // Adjust the time (in milliseconds) as needed
+            });
+
+            // Update the progress bar
+            var startTime = Date.now();
+            var updateProgressBar = function () {
+                var elapsedTime = Date.now() - startTime;
+                var progress = ((timeoutDuration - elapsedTime) / timeoutDuration) * 100;
+                progressBar.style.width = progress + "%";
+
+                // Continue updating until the timeout expires
+                if (elapsedTime < timeoutDuration) {
+                    requestAnimationFrame(updateProgressBar);
+                }
+            };
+
+            // Start updating the progress bar
+            updateProgressBar();
+        });
+    </script>
+    {% endif %}
+</body>
+
+</html>
